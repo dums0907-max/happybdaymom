@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Mom</title>
+<meta name="claude:search" content="An interactive birthday greeting website for a mum. Open an envelope, see the birthday count, flip family photos, open memories, pull notes from a jar, play a music box, read a letter, hold for a hug, then swipe out candles for a surprise. Soft plum and paper design with heart transitions, petals and fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Caveat:wght@500;700&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf1ea;--card:#fffaf6;--ink:#3b1f33;--plum:#6d2b55;--rose:#c94f6d;--gold:#e3a33b;--leaf:#6f8f6a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1}
+h2{font-size:clamp(1.9rem,6vw,2.8rem);text-align:center;color:var(--plum)}
+section{padding:80px 20px;max-width:920px;margin:0 auto;text-align:center}
+.sub{font-family:Caveat,cursive;font-size:1.5rem;color:var(--rose);margin-bottom:6px}
+button{font:700 1rem Karla,system-ui,sans-serif;border:0;border-radius:99px;padding:13px 26px;background:var(--plum);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:radial-gradient(circle at 50% 40%,#7c3562,#35142b);color:#fff;text-align:center;padding:20px;transition:opacity .8s}
+#intro.gone{opacity:0;pointer-events:none}
+.env{position:relative;width:min(300px,80vw);aspect-ratio:3/2;background:#f3d9c9;border-radius:8px;box-shadow:0 30px 60px #0006;cursor:pointer;animation:float 3.5s ease-in-out infinite;border:0;padding:0}
+.env .flap{position:absolute;inset:0 0 auto;height:60%;background:#e9c4b1;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .35s;z-index:3}
+.env .front{position:absolute;inset:0;background:#f7e3d6;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:2}
+.env .note{position:absolute;left:8%;right:8%;top:10%;height:75%;background:var(--card);border-radius:6px;display:grid;place-items:center;font:700 2rem Caveat,cursive;color:var(--plum);transition:transform .9s .55s;z-index:1}
+.env .seal{position:absolute;left:50%;top:55%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--rose);box-shadow:inset 0 0 0 5px #0002;display:grid;place-items:center;color:#fff;font-size:1.5rem;z-index:4;transition:opacity .3s}
+.env.open{animation:none}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .note{transform:translateY(-70%)}
+.env.open .seal{opacity:0}
+#intro p{font:500 1.7rem Caveat,cursive}
+@keyframes float{50%{transform:translateY(-12px)}}
+</style>
+<div id="intro">
+  <p>Something made just for you</p>
+  <button class="env" id="env" aria-label="Open the envelope">
+    <span class="note">For Mom ♥</span><span class="front"></span><span class="flap"></span><span class="seal">♥</span>
+  </button>
+  <p>Tap to open</p>
+</div>
+
+<style>
+header{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px;background:radial-gradient(circle at 15% 20%,#ffd9cf,transparent 45%),radial-gradient(circle at 85% 75%,#ffe6b8,transparent 45%)}
+header h1{font-size:clamp(3rem,13vw,7rem);color:var(--plum)}
+header h1 span{display:inline-block;opacity:0;transform:translateY(40px) rotate(8deg)}
+body.ready header h1 span{animation:rise .7s forwards}
+header h1 i{display:block;color:var(--rose);font-weight:400}
+header p{max-width:30ch;margin:22px auto 32px;font-size:1.15rem}
+@keyframes rise{to{opacity:1;transform:none}}
+.petal{position:fixed;top:-30px;width:14px;height:18px;border-radius:80% 0 80% 0;pointer-events:none;z-index:25;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(560deg)}}
+</style>
+<header>
+  <div class="sub">For your 48th birthday</div>
+  <h1 id="title" aria-label="Happy Birthday, Mom"></h1>
+  <div style="font:700 clamp(1.7rem,7vw,2.4rem)/1.2 Caveat,cursive;color:var(--plum);margin-top:14px">Josie Macla Parreño</div>
+  <small>December 27, 1978</small>
+  <p>A little corner of the internet, made with love for the person who made everything feel like home.</p>
+  <button data-go="countdown" data-say="Every second brings your day closer">Begin your surprise ↓</button>
+  <p style="margin:22px 0 0;font-size:.95rem">Tap anywhere to send a little love</p>
+</header>
+
+<style>
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:30px auto 0}
+.clock div{background:var(--card);border-radius:18px;padding:18px 4px;box-shadow:0 8px 24px #6d2b5518}
+.clock b{display:block;font:600 clamp(1.8rem,8vw,3rem) Fraunces,serif;color:var(--plum);font-variant-numeric:tabular-nums}
+.clock small{font-size:.8rem}
+#setDate{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+#setDate select{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid #e9c4b1;background:var(--card);color:var(--ink)}
+</style>
+<section id="countdown">
+  <div class="sub">The big day</div>
+  <h2 id="cdTitle">Counting down to your birthday</h2>
+  <div class="clock" id="clock">
+    <div><b id="d">--</b><small>days</small></div><div><b id="h">--</b><small>hours</small></div>
+    <div><b id="m">--</b><small>minutes</small></div><div><b id="s">--</b><small>seconds</small></div>
+  </div>
+  <div id="today" class="hide">
+    <button id="age" aria-label="Celebrate">48</button>
+    <p>wonderful years of you</p>
+    <p><small><b id="days"></b> days of making this world brighter. Tap the number!</small></p>
+  </div>
+  <button class="next" data-go="jarSec" data-say="I kept some little notes for you">Next: little notes</button>
+</section>
+
+<section id="jarSec">
+  <div class="sub">Little notes</div>
+  <h2>A jar full of reasons</h2>
+  <p>Tap the jar to pull out a reason you are loved.</p>
+  <button id="jar" aria-label="Pull a note from the jar"><span class="lid"></span><span class="glass" id="glass"></span></button>
+  <p id="count" aria-live="polite"></p>
+  <div id="slip" aria-live="polite">Your first note is waiting…</div>
+  <button class="next" data-go="gallery" data-say="Remember these days?">Next: our memories</button>
+</section>
+
+<style>
+#rail{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px max(12px,calc(50% - 150px)) 30px;scrollbar-width:none}
+.nav{display:flex;gap:12px;justify-content:center}
+#box{position:fixed;inset:0;z-index:40;background:#220c1cee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff}
+#box img{max-width:100%;max-height:72vh;border:10px solid #fff;border-radius:4px}
+#box p{font:500 1.8rem Caveat,cursive}
+</style>
+<section id="gallery">
+  <div class="sub">Our favourite moments</div>
+  <h2>A wall of memories</h2>
+  <p>Swipe through. Tap a photo to read the back. </p>
+  <div id="rail"></div>
+  <div class="nav"><button id="prev" aria-label="Previous photo">←</button><button id="next" aria-label="Next photo">→</button></div>
+  <button class="next" data-go="story" data-say="Every day with you is our story">Next: our story</button>
+</section>
+<div id="box" class="hide" role="dialog" aria-modal="true" aria-label="Photo">
+  <img id="boxImg" alt=""><p id="boxCap"></p><div class="row"><button id="boxPrev" aria-label="Previous photo">←</button><button id="boxClose">Close</button><button id="boxNext" aria-label="Next photo">→</button></div>
+</div>
+
+<section id="story">
+  <div class="sub">Our story</div>
+  <h2>Just the three of us</h2>
+  <p>Tap a memory to open it.</p>
+  <details class="memory">
+    <summary>🌾 Our days in the province</summary>
+    <p>Life was not easy back then, but you always found a way to make us happy. You could turn the simplest thing into something special: a meal shared together, a little joke, a warm hug at the end of a long day. We did not have much, yet with you we never felt poor in love.</p>
+  </details>
+  <details class="memory">
+    <summary>🌆 Our life in the city</summary>
+    <p>A bigger place, bigger worries, and still only the three of us. You sacrificed everything so my brother and I could have a good future. You set your own wishes aside and kept going, one day after another. Every step we take forward, we take because you walked first.</p>
+  </details>
+  <button class="next" data-go="music" data-say="Some memories have a song">Next: your song</button>
+</section>
+
+<style>
+.disc{width:190px;height:190px;border-radius:50%;margin:30px auto;background:radial-gradient(circle,var(--gold) 0 26px,transparent 27px),repeating-radial-gradient(circle,#2a0f22 0 4px,#40203a 5px 6px);box-shadow:0 18px 40px #3b1f3340;animation:spin 4s linear infinite paused;display:grid;place-items:center;font-size:1.4rem}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#mini{position:fixed;right:16px;bottom:16px;z-index:20;width:52px;height:52px;padding:0;font-size:1.4rem;box-shadow:0 6px 18px #0004}
+</style>
+<section id="music">
+  <div class="sub">A song for you</div>
+  <h2>The music box</h2>
+  <div class="disc" aria-hidden="true">♪</div>
+  <button id="play">Play the song</button>
+  <p style="margin-top:28px">Or tap the hearts and make your own tune.</p>
+  <div class="keys" id="keys"></div>
+  <button class="next" data-go="letter" data-say="There is something I want to tell you">Next: a letter</button>
+</section>
+<button id="mini" aria-label="Play or pause music">♪</button>
+
+<style>
+.sheet{max-width:620px;margin:30px auto 0;background:var(--card) repeating-linear-gradient(transparent 0 35px,#e9c4b166 35px 36px);border-radius:8px;padding:40px clamp(20px,6vw,54px);box-shadow:0 20px 50px #3b1f3322;text-align:left;font:500 1.5rem/36px Caveat,cursive}
+.sheet p{margin-bottom:36px;opacity:0;transform:translateY(14px);transition:opacity 1s,transform 1s}
+.sheet.show p{opacity:1;transform:none}
+.sheet p:last-child{margin:0;text-align:right;color:var(--rose);font-size:1.8rem}
+</style>
+<section id="letter">
+  <div class="sub">From my heart</div>
+  <h2>A letter for you</h2>
+    <button id="openLetter" style="margin-top:22px">Unfold the letter</button>
+  <div class="sheet hide" id="sheet"></div>
+  <button id="hug" aria-label="Press and hold for a hug"><span>Press &amp; hold<br>for a hug</span></button>
+  <p id="hugMsg" aria-live="polite"></p>
+  <button class="next" data-go="finale" data-say="Close your eyes and make a wish">One last surprise</button>
+</section>
+
+<style>
+#finale{max-width:none;background:linear-gradient(#35142b,#1c0a1a);color:#fff;position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#finale h2{color:#ffe6b8}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#finale>*:not(canvas){position:relative}
+.cake{margin:60px auto 26px;width:min(280px,80vw)}
+.candles{display:flex;justify-content:space-evenly;padding:0 20px}
+.candle{width:36px;height:96px;padding:0;background:none;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.flame{width:18px;height:28px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 70%,#fff7c2,#ffb52e 55%,#f2622e);box-shadow:0 0 26px 8px #ffb52e66;margin-bottom:5px;animation:flick .25s infinite alternate}
+.candle.out .flame{visibility:hidden}
+.wax{width:12px;height:56px;border-radius:3px;background:repeating-linear-gradient(135deg,#fff 0 7px,var(--rose) 7px 14px)}
+@keyframes flick{to{transform:scale(.9,1.08) rotate(3deg)}}
+.tier{height:64px;border-radius:14px 14px 6px 6px;background:linear-gradient(#fff3ea 0 18px,#e58aa0 18px)}
+.tier.base{height:74px;margin:0 -24px;background:linear-gradient(#fff3ea 0 18px,#a8466a 18px)}
+.coupon{margin:28px auto 0;max-width:420px;border:3px dashed var(--gold);border-radius:18px;padding:24px;background:#fffaf6;color:var(--ink)}
+.coupon b{display:block;font:600 1.6rem Fraunces,serif;color:var(--plum)}
+#reveal{animation:pop .8s both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+</style>
+<section id="finale">
+  <canvas id="sky"></canvas>
+  <div class="sub" style="color:#ffb3c3">One last thing</div>
+  <h2 id="wishTitle">Make a wish, Mom</h2>
+  <p id="wishHint">Swipe across the flames, or tap them.</p>
+  <div class="cake">
+    <div class="candles" id="candles"></div>
+    <div class="tier"></div><div class="tier base"></div>
+  </div>
+  <div id="reveal" class="hide">
+    <img src="birthday-cake.jpg" alt="A pink birthday cake for Josie Macla Parreño with roses and butterflies, saying: We love you so much, Mom!" style="display:block;width:min(440px,100%);margin:0 auto 20px;border-radius:14px;box-shadow:0 0 50px #ffb3c366">
+    <p style="font:500 1.8rem Caveat,cursive">May every wish you ever made for us come back to you.</p>
+    <div class="coupon">
+      <small>Your birthday present</small>
+      <b>A hug across the miles</b>
+      <p>We are far away today, but you are right here in our hearts. Our present: a long video call, for as long as you like, and the tightest real hug the day we are together again.</p>
+    </div>
+    <button id="again" style="margin-top:24px;background:var(--rose)">Light the candles again</button>
+  </div>
+</section>
+
+<style>
+html,body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+button{touch-action:manipulation;min-height:48px;-webkit-user-select:none;user-select:none}
+section:not(#finale){min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:calc(76px + env(safe-area-inset-top))}
+section>h2,section>p{max-width:100%}
+#countdown,#jarSec,#gallery,#music,#letter,#finale{scroll-margin-top:0}
+.rv{opacity:0;translate:0 34px;transition:opacity .8s,translate .8s cubic-bezier(.2,.8,.2,1)}
+.in>.rv{opacity:1;translate:0 0}
+.next{margin-top:34px;background:var(--card);color:var(--plum);box-shadow:0 6px 20px #6d2b5524}
+.next::after{content:" ♥";color:var(--rose)}
+#wipe{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:radial-gradient(circle,#ffe1d8,#f2a5b5);clip-path:circle(0 at var(--x,50%) var(--y,50%));pointer-events:none;visibility:hidden;transition:clip-path .65s ease-in-out,visibility 0s .65s}
+#wipe.on{clip-path:circle(150% at var(--x,50%) var(--y,50%));visibility:visible;pointer-events:auto;transition:clip-path .65s ease-in-out}
+#wipe b{font-size:5rem;color:var(--rose);line-height:1;animation:beat .7s infinite alternate}
+#wipe p{font:700 clamp(1.8rem,8vw,2.6rem)/1.25 Caveat,cursive;color:var(--plum);max-width:16ch}
+@keyframes beat{to{scale:1.18}}
+.float{position:fixed;z-index:29;pointer-events:none;translate:-50% -50%;animation:up 1.6s ease-out forwards}
+@keyframes up{to{transform:translate(var(--dx),-140px) scale(1.5);opacity:0}}
+
+#jar{position:relative;width:min(200px,56vw);aspect-ratio:4/5;margin:38px auto 18px;padding:0;background:none;color:var(--plum)}
+#jar .lid{position:absolute;left:18%;right:18%;top:0;height:11%;border-radius:8px;background:var(--gold)}
+#jar .glass{position:absolute;inset:11% 0 0;border:5px solid #d9a9bc;border-radius:26px 26px 44px 44px;background:#ffffffb0;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:2px;padding:12px;font-size:1.7rem;line-height:1.1;color:var(--rose);overflow:hidden}
+#jar.shake{animation:shake .5s}
+@keyframes shake{25%{rotate:-8deg}50%{rotate:7deg}75%{rotate:-4deg}}
+#slip{min-height:132px;width:min(420px,100%);background:#fff;border-radius:6px;box-shadow:0 10px 28px #3b1f3322;padding:22px;display:grid;place-items:center;font:700 1.55rem/1.3 Caveat,cursive;rotate:-1.2deg}
+#slip.new{animation:slip .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slip{from{opacity:0;translate:0 -50px;scale:.6}}
+
+#rail{width:100%;max-width:100%;min-width:0;align-self:stretch}
+.card{position:relative;flex:0 0 min(300px,76vw);scroll-snap-align:center;perspective:1000px;rotate:-2deg}
+.card.tilt{rotate:2deg}
+#rail{position:relative}
+.flip{display:block;width:100%;padding:0;background:none;border-radius:4px;color:var(--ink)}
+.turner{display:grid;transform-style:preserve-3d;transition:transform .7s}
+.card.turned .turner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:4px;padding:14px 14px 10px;box-shadow:0 14px 34px #3b1f3325}
+.face img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.face span{display:block;font:500 1.45rem/1.3 Caveat,cursive;padding-top:8px}
+.face.back{transform:rotateY(180deg);display:grid;place-items:center;background:var(--card)}
+.zoom{position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;background:#3b1f33cc;z-index:2}
+.card.turned .zoom{visibility:hidden}
+#count{font-weight:700;color:var(--plum);margin-bottom:12px}
+#box{touch-action:pan-y}
+#box{padding:10px;gap:10px}
+#box img{max-height:54vh;max-height:54svh}
+@media (max-height:700px){#jar{width:130px;margin:18px auto 10px}#jar .glass{font-size:1.2rem}}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(340px,100%);margin-top:14px}
+.keys button{aspect-ratio:1;padding:0;font-size:1.8rem;background:var(--card);color:var(--rose);box-shadow:0 5px 0 #e9c4b1}
+.keys button.hit{translate:0 4px;box-shadow:0 1px 0 #e9c4b1;background:#ffe1d8}
+
+#hug{margin-top:34px;position:relative;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--rose) calc(var(--p,0)*1%),#f1d3dc 0);padding:9px;touch-action:none;-webkit-touch-callout:none}
+#hug span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);color:var(--plum);font:700 1.5rem/1.15 Caveat,cursive;padding:14px}
+#hugMsg{min-height:2.6em;margin-top:14px;font:700 1.6rem/1.3 Caveat,cursive;color:var(--rose)}
+
+.candles{touch-action:none;gap:0}
+.clock div{min-width:0}
+#mini{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+#finale{padding-top:calc(76px + env(safe-area-inset-top));padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+@media (max-width:420px){section{padding-left:16px;padding-right:16px}.clock{gap:6px}.sheet{font-size:1.35rem}}
+@media (max-height:500px){header h1{font-size:3rem}header h1 i{display:inline-block;margin-left:.3em}#intro{gap:14px}#intro .env{width:240px}}
+@media (prefers-reduced-motion:reduce){header h1 span,.rv{opacity:1!important;transform:none!important;translate:none!important}#wipe{display:none}}
+header{padding-top:calc(72px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#age{width:170px;height:170px;margin:30px auto 14px;border-radius:50%;padding:0;font:600 4.5rem Fraunces,serif;background:radial-gradient(circle,var(--card) 58%,#ffd9cf);color:var(--plum);box-shadow:0 0 0 6px var(--gold),0 18px 40px #6d2b5533;animation:beat 1.4s ease-in-out infinite alternate}
+.memory{width:min(580px,100%);margin-top:18px;background:var(--card);border-radius:18px;box-shadow:0 10px 28px #3b1f3318;text-align:left}
+.memory summary{cursor:pointer;padding:20px;font:600 1.2rem Fraunces,serif;color:var(--plum);list-style-position:inside}
+.memory p{padding:0 22px 22px;font:500 1.45rem/1.45 Caveat,cursive}
+.memory[open] p{animation:slip .7s ease-out}
+</style>
+<div id="wipe" aria-hidden="true"><b>♥</b><p id="say"></p></div>
+
+<script>
+/* ===== EDIT ME ===== */
+const CONFIG = {
+  birthday: {month: 12, day: 27, year: 1978},
+  photos: [
+    {src:"together-in-bed.jpg", caption:"The three of us, snuggled up", note:"Me, my brother and you, squeezed close together. That was already home."},
+    {src:"mall-stroll.jpg", caption:"Our little stroll at the mall", note:"Just a simple walk, but with you it felt like a celebration."},
+    {src:"strong-mom.jpg", caption:"Our strong woman", note:"You raised your two children on your own, and you never stopped standing."},
+    {src:"mom-pose.jpg", pos:"50% 85%", caption:"Strike a pose, Mom!", note:"Even when life was hard, you never abandoned us. You kept fighting for our future."},
+    {src:"birthday-cake.jpg", caption:"A cake just for you", note:"December 27, 1978: the day our greatest blessing was born."}
+  ],
+  reasons: [
+    "You stayed. Through every hard day, you chose us.",
+    "You raised two children with your own two hands and one very big heart.",
+    "You made simple things feel special.",
+    "You gave up so much so we could have a future.",
+    "You kept fighting, even when you were tired.",
+    "You made our little family of three feel complete.",
+    "Because you are our mom, and we would choose you every time."
+  ],
+  notes: ["We love you, Mom."],
+  letter: [
+    "Dear Mom,",
+    "Happy 48th birthday. Today it is our turn to take care of your heart.",
+    "It was just the three of us, and you carried so much on your own. Life was hard, but you never let go of our hands.",
+    "In the province, you turned simple things into happy days. In the city, you gave up your own comfort so my brother and I could have a future.",
+    "We may not have said it enough, but we saw you. We saw you tired and still smiling, worried and still hopeful.",
+    "You did not just raise us. You showed us what love looks like when it refuses to give up.",
+    "Now it is your turn to rest, to laugh and to be spoiled. We love you so much, today and always."
+  ],
+  signoff: "With all our love, your two children ♥"
+};
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* title, letter by letter */
+[["Happy",0],["Birthday,",0],["Mom",1]].forEach(([word,last],w) => {
+  const line = document.createElement(last ? 'i' : 'div');
+  [...word].forEach((c,i) => {
+    const s = document.createElement('span');
+    s.textContent = c; s.setAttribute('aria-hidden','true');
+    s.style.animationDelay = (w*.35 + i*.06) + 's';
+    line.append(s);
+  });
+  $('title').append(line);
+});
+
+function petals(n){
+  if (calm) return;
+  const colors = ['#c94f6d','#f2a5b5','#e3a33b','#ffd9cf'];
+  for (let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random()*100}vw;background:${colors[i%4]};--dx:${Math.random()*200-100}px;animation-duration:${4+Math.random()*4}s;animation-delay:${Math.random()*2}s`;
+    p.onanimationend = () => p.remove();
+    document.body.append(p);
+  }
+}
+
+/* opening */
+document.body.style.overflow = 'hidden';
+$('env').onclick = () => {
+  if ($('env').classList.contains('open')) return;
+  $('env').classList.add('open');
+  startMusic();
+  setTimeout(() => {
+    $('intro').classList.add('gone');
+    document.body.style.overflow = '';
+    document.body.classList.add('ready');
+    
+    petals(30);
+    setTimeout(() => $('intro').classList.add('hide'), 900);
+  }, calm ? 100 : 1900);
+};
+
+/* countdown */
+const bday = CONFIG.birthday;
+let celebrated = false;
+function tick(){
+  const now = new Date();
+  const today = now.getMonth() === bday.month-1 && now.getDate() === bday.day;
+  let next = new Date(now.getFullYear(), bday.month-1, bday.day);
+  if (next < now) next = new Date(now.getFullYear()+1, bday.month-1, bday.day);
+  const left = Math.max(0, Math.floor((next - now)/1000));
+  $('cdTitle').textContent = today ? "It's your birthday today! 🎉" : "Counting down to your next birthday";
+  $('clock').classList.toggle('hide', today);
+  $('today').classList.toggle('hide', !today);
+  $('days').textContent = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(bday.year, bday.month-1, bday.day)) / 86400000).toLocaleString('en-US');
+  [Math.floor(left/86400), Math.floor(left/3600)%24, Math.floor(left/60)%60, left%60].forEach((v,i) => $(['d','h','m','s'][i]).textContent = v);
+  if (today && !celebrated && document.body.classList.contains('ready')){ celebrated = true; petals(40); }
+}
+$('age').onclick = () => { petals(40); const r = $('age').getBoundingClientRect(); hearts(r.left + r.width/2, r.top + r.height/2, 16); };
+tick(); setInterval(tick, 1000);
+
+/* gallery */
+function sample(bg, accent, label){
+  const petalsSvg = [0,60,120,180,240,300].map(a => `<ellipse cx="150" cy="88" rx="24" ry="44" fill="${accent}" transform="rotate(${a} 150 130)"/>`).join('');
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="600" height="600"><rect width="300" height="300" fill="${bg}"/>${petalsSvg}<circle cx="150" cy="130" r="26" fill="#e3a33b"/><text x="150" y="262" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#3b1f33">${label}</text></svg>`);
+}
+const photos = CONFIG.photos.length ? CONFIG.photos : [
+  {src:sample('#ffd9cf','#c94f6d','Your photo here'), caption:'When I was little'},
+  {src:sample('#e3ecd9','#fffaf6','Your photo here'), caption:'Family days'},
+  {src:sample('#ffe6b8','#f2a5b5','Your photo here'), caption:'That trip we loved'},
+  {src:sample('#e8d9ee','#8a5a9e','Your photo here'), caption:'Your beautiful smile'},
+  {src:sample('#d9e8ee','#e58aa0','Your photo here'), caption:'Us, always'}
+];
+let current = 0;
+function showPhoto(i){
+  current = (i + photos.length) % photos.length;
+  const p = photos[current];
+  $('boxImg').src = p.src; $('boxImg').alt = p.caption; $('boxCap').textContent = p.caption;
+}
+const COPIES = 5, MID = 2;   /* repeated sets, so swiping never reaches an end */
+Array.from({length:COPIES}, (_, copy) => photos.forEach((p,i) => {
+  const card = document.createElement('div'); card.className = 'card' + (i % 2 ? ' tilt' : ''); card.dataset.i = i;
+  const flip = document.createElement('button'); flip.className = 'flip'; flip.setAttribute('aria-pressed','false');
+  const front = document.createElement('span'); front.className = 'face';
+  const img = new Image(); img.src = p.src; img.alt = p.caption; img.style.objectPosition = p.pos || '';
+  const cap = document.createElement('span'); cap.textContent = p.caption;
+  front.append(img, cap);
+  const back = document.createElement('span'); back.className = 'face back';
+  const note = document.createElement('span'); note.textContent = p.note || CONFIG.notes[i % CONFIG.notes.length];
+  back.append(note);
+  const turner = document.createElement('span'); turner.className = 'turner';
+  turner.append(front, back); flip.append(turner);
+  flip.onclick = () => {
+    const on = !card.classList.contains('turned');
+    $('rail').querySelectorAll(`.card[data-i="${i}"]`).forEach(c => { c.classList.toggle('turned', on); c.querySelector('.flip').setAttribute('aria-pressed', on); });
+  };
+  const zoom = document.createElement('button'); zoom.className = 'zoom'; zoom.textContent = '⤢'; zoom.setAttribute('aria-label','See photo bigger');
+  zoom.onclick = () => { showPhoto(i); $('box').classList.remove('hide'); $('boxClose').focus(); };
+  card.append(flip, zoom);
+  if (copy !== MID) flip.tabIndex = zoom.tabIndex = -1;
+  $('rail').append(card);
+}));
+const setWidth = () => $('rail').children[photos.length].offsetLeft - $('rail').children[0].offsetLeft;
+const nearest = () => {
+  const mid = $('rail').scrollLeft + $('rail').clientWidth/2;
+  return [...$('rail').children].reduce((best,c,n,all) => Math.abs(c.offsetLeft + c.offsetWidth/2 - mid) < Math.abs(all[best].offsetLeft + all[best].offsetWidth/2 - mid) ? n : best, 0);
+};
+function centre(n){
+  const c = $('rail').children[n];
+  $('rail').scrollTo({left: c.offsetLeft - ($('rail').clientWidth - c.offsetWidth)/2, behavior:'instant'});
+}
+function recentre(){   /* hop back to the middle set; it looks identical, so nobody sees it */
+  const copy = Math.floor(nearest() / photos.length);
+  if (copy !== MID) $('rail').scrollBy({left: (MID - copy) * setWidth(), behavior:'instant'});
+}
+let settle, touching = false;
+const later = () => { clearTimeout(settle); settle = setTimeout(() => { if (!touching) recentre(); }, 140); };
+$('rail').addEventListener('scroll', later, {passive:true});
+$('rail').addEventListener('touchstart', () => touching = true, {passive:true});
+['touchend','touchcancel'].forEach(n => $('rail').addEventListener(n, () => { touching = false; later(); }, {passive:true}));
+centre(MID * photos.length);
+let lastWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastWidth){ lastWidth = innerWidth; centre(MID * photos.length); } });
+const step = dir => $('rail').scrollBy({left: dir * ($('rail').firstElementChild.offsetWidth + 26), behavior:'smooth'});
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('boxPrev').onclick = () => showPhoto(current-1);
+$('boxNext').onclick = () => showPhoto(current+1);
+$('boxClose').onclick = () => $('box').classList.add('hide');
+$('box').onclick = e => { if (e.target === $('box')) $('box').classList.add('hide'); };
+let touchX = null;
+$('box').addEventListener('touchstart', e => touchX = e.touches[0].clientX, {passive:true});
+$('box').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) showPhoto(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('keydown', e => {
+  if ($('box').classList.contains('hide')) return;
+  if (e.key === 'Escape') $('box').classList.add('hide');
+  if (e.key === 'ArrowLeft') showPhoto(current-1);
+  if (e.key === 'ArrowRight') showPhoto(current+1);
+});
+
+/* music: the public-domain "Happy Birthday" tune, slow, with soft chords and a little echo */
+const F = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const BEAT = .68, LOOP = 29;
+const EVENTS = [];
+let at = 0;
+"G4 .75,G4 .25,A4 1,G4 1,C5 1,B4 2,G4 .75,G4 .25,A4 1,G4 1,D5 1,C5 2,G4 .75,G4 .25,G5 1,E5 1,C5 1,B4 1,A4 2,F5 .75,F5 .25,E5 1,C5 1,D5 1,C5 3"
+  .split(',').forEach(n => { const [k,len] = n.split(' '); EVENTS.push({at, f:F[k], len:+len}); at += +len; });
+const C = [130.81,261.63,329.63,392], G = [98,246.94,293.66,392], Fm = [87.31,261.63,349.23,440];
+[[1,C,3],[4,G,3],[7,G,3],[10,C,3],[13,C,3],[16,Fm,4],[20,C,2],[22,G,1],[23,C,3]]
+  .forEach(([at,chord,len]) => EVENTS.push({at, chord, len}));
+EVENTS.sort((a,b) => a.at - b.at);
+
+let ctx, out, timer, idx = 0, start = 0, playing = false;
+function audio(){
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  wire();
+  start = ctx.currentTime + .1;
+}
+function wire(){
+  out = ctx.createGain(); out.gain.value = .8;
+  const room = ctx.createConvolver(), wet = ctx.createGain();
+  const ir = ctx.createBuffer(2, ctx.sampleRate*2.4, ctx.sampleRate);
+  for (let ch=0; ch<2; ch++){
+    const d = ir.getChannelData(ch);
+    for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 3);
+  }
+  room.buffer = ir; wet.gain.value = .35;
+  out.connect(ctx.destination);
+  out.connect(room).connect(wet).connect(ctx.destination);
+}
+function tone(freq, t, vol, attack, dur, type){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol, t+attack);
+  g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  o.connect(g).connect(out);
+  o.start(t); o.stop(t+dur+.05);
+}
+function note(freq, t){
+  tone(freq, t, .2, .015, 1.9);
+  tone(freq*1.003, t, .07, .03, 1.6, 'triangle');
+  tone(freq*2, t, .035, .01, 1.1);
+}
+function play(ev, t){
+  if (ev.f) return note(ev.f, t);
+  const dur = ev.len*BEAT + .9;
+  ev.chord.forEach((f,i) => tone(f, t + i*.09, i ? .035 : .07, .35, dur, i ? 'triangle' : 'sine'));
+}
+function schedule(){
+  while (true){
+    const ev = EVENTS[idx], t = start + ev.at*BEAT;
+    if (t > ctx.currentTime + .4) break;
+    play(ev, Math.max(t, ctx.currentTime));
+    if (++idx === EVENTS.length){ idx = 0; start += LOOP*BEAT; }
+  }
+}
+function show(on){
+  playing = on;
+  document.body.classList.toggle('playing', on);
+  $('play').textContent = on ? 'Pause the song' : 'Play the song';
+  $('mini').textContent = on ? '❚❚' : '♪';
+}
+function startMusic(){
+  try {
+    audio(); ctx.resume();
+    /* if the clock ran on while paused (she was tapping keys), pick up from here */
+    const due = start + EVENTS[idx].at*BEAT;
+    if (due < ctx.currentTime) start += ctx.currentTime + .1 - due;
+    clearInterval(timer); timer = setInterval(schedule, 100);
+    show(true);
+  } catch(e){ show(false); }
+}
+function stopMusic(){
+  if (ctx){ ctx.suspend(); clearInterval(timer); }
+  show(false);
+}
+$('play').onclick = $('mini').onclick = () => playing ? stopMusic() : startMusic();
+
+/* letter */
+[...CONFIG.letter, CONFIG.signoff].forEach((t,i) => {
+  const p = document.createElement('p'); p.textContent = t;
+  p.style.transitionDelay = i*.7 + 's';
+  $('sheet').append(p);
+});
+$('openLetter').onclick = () => {
+  $('openLetter').classList.add('hide');
+  $('sheet').classList.remove('hide');
+  $('sheet').offsetHeight;
+  $('sheet').classList.add('show');
+};
+
+/* finale */
+const sky = $('sky'), g = sky.getContext('2d');
+let sparks = [], raf = 0, shows = [];
+function burst(){
+  const x = sky.width*(.12+Math.random()*.76), y = sky.height*(.08+Math.random()*.45);
+  const color = ['#ffd166','#ff8fab','#a0e7ff','#c3f584','#fff'][Math.random()*5|0];
+  for (let i=0;i<60;i++){
+    const a = i/60*Math.PI*2, v = 1+Math.random()*3.5;
+    sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color});
+  }
+  if (!raf) raf = requestAnimationFrame(draw);
+}
+function draw(){
+  g.clearRect(0,0,sky.width,sky.height);
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks){
+    p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.life -= .012;
+    g.globalAlpha = Math.max(0,p.life); g.fillStyle = p.color;
+    g.beginPath(); g.arc(p.x,p.y,2.4,0,7); g.fill();
+  }
+  raf = sparks.length ? requestAnimationFrame(draw) : 0;
+}
+function fireworks(){
+  if (calm) return;
+  sky.width = sky.offsetWidth; sky.height = sky.offsetHeight;
+  for (let i=0;i<10;i++) shows.push(setTimeout(burst, i*500));
+}
+function candles(){
+  $('candles').replaceChildren();
+  for (let i=1;i<=5;i++){
+    const c = document.createElement('button');
+    c.className = 'candle'; c.setAttribute('aria-label','Blow out candle '+i);
+    c.innerHTML = '<span class="flame"></span><span class="wax"></span>';
+    c.onclick = () => {
+      c.classList.add('out');
+      if (!$('candles').querySelector('.candle:not(.out)') && $('reveal').classList.contains('hide')){
+        $('wishTitle').textContent = 'Happy birthday, Mom!';
+        $('wishHint').textContent = 'Your wish is on its way.';
+        $('reveal').classList.remove('hide');
+        fireworks(); petals(70);
+      }
+    };
+    $('candles').append(c);
+  }
+}
+$('again').onclick = () => {
+  shows.forEach(clearTimeout); shows = []; sparks = [];
+  $('reveal').classList.add('hide');
+  $('wishTitle').textContent = 'Make a wish, Mom';
+  $('wishHint').textContent = 'Swipe across the flames, or tap them.';
+  candles();
+};
+candles();
+
+/* floating hearts */
+function hearts(x, y, n, glyph){
+  if (calm) return;
+  for (let i=0;i<n;i++){
+    const el = document.createElement('span');
+    el.className = 'float'; el.textContent = glyph || '♥';
+    el.style.cssText = `left:${x}px;top:${y}px;color:${['#c94f6d','#f27d9b','#e3a33b'][i%3]};font-size:${16+Math.random()*20}px;--dx:${Math.random()*140-70}px;animation-delay:${i*.04}s`;
+    el.onanimationend = () => el.remove();
+    document.body.append(el);
+  }
+}
+addEventListener('click', e => { if (e.clientX && !e.target.closest('button,select,#box,#wipe,#intro')) hearts(e.clientX, e.clientY, 5); });
+
+/* moving between sections */
+let moving = false;
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => travel(b.dataset.go, b.dataset.say, e));
+function travel(id, say, e){
+  if (moving) return;
+  const land = () => $(id).scrollIntoView({behavior:'instant'});
+  if (calm) return land();
+  moving = true;
+  $('say').textContent = say;
+  $('wipe').style.setProperty('--x', (e.clientX || innerWidth/2) + 'px');
+  $('wipe').style.setProperty('--y', (e.clientY || innerHeight/2) + 'px');
+  $('wipe').classList.add('on');
+  setTimeout(() => hearts(innerWidth/2, innerHeight*.72, 14), 350);
+  setTimeout(land, 800);
+  setTimeout(() => { $('wipe').classList.remove('on'); moving = false; }, 1700);
+}
+const chapters = [
+  [document.querySelector('header'),'Home','Back to the beginning'],
+  [$('countdown'),'Countdown','Every second brings your day closer'],
+  [$('jarSec'),'Little notes','I kept some little notes for you'],
+  [$('gallery'),'Memories','Remember these days?'],
+  [$('story'),'Our story','Every day with you is our story'],
+  [$('music'),'Music','Some memories have a song'],
+  [$('letter'),'Letter','There is something I want to tell you'],
+  [$('finale'),'Surprise','Close your eyes and make a wish']
+];
+chapters[0][0].id = 'home';
+chapters.forEach(([el]) => {
+  if (el.id !== 'home') [...el.children].filter(c => c.tagName !== 'CANVAS').forEach((c,i) => { c.classList.add('rv'); c.style.transitionDelay = Math.min(i*.1,.6)+'s'; });
+});
+const watcher = new IntersectionObserver(list => list.forEach(en => {
+  if (!en.isIntersecting) return;
+  if (!moving && !en.target.classList.contains('in') && document.body.classList.contains('ready')) hearts(innerWidth/2, innerHeight*.85, 8);
+  en.target.classList.add('in');
+}), {rootMargin:'-45% 0px -45% 0px'});
+chapters.forEach(c => watcher.observe(c[0]));
+
+/* jar of reasons */
+let pulled = 0;
+$('glass').textContent = '♥ '.repeat(CONFIG.reasons.length * 3);
+$('count').textContent = CONFIG.reasons.length + ' notes inside';
+$('jar').onclick = () => {
+  const all = CONFIG.reasons.length;
+  pulled = pulled % all + 1;
+  $('slip').textContent = CONFIG.reasons[pulled-1];
+  $('count').textContent = pulled === all ? `Note ${all} of ${all}. Tap to start again` : `Note ${pulled} of ${all}`;
+  $('glass').textContent = '♥ '.repeat(pulled === all ? all*3 : (all - pulled) * 3);
+  [[$('jar'),'shake'],[$('slip'),'new']].forEach(([el,c]) => { el.classList.remove(c); el.offsetWidth; el.classList.add(c); });
+  $('slip').scrollIntoView({block:'nearest', behavior: calm ? 'auto' : 'smooth'});
+  const r = $('jar').getBoundingClientRect();
+  hearts(r.left + r.width/2, r.top + 20, pulled === all ? 18 : 6);
+};
+
+/* play your own notes */
+Object.values(F).forEach((freq,i) => {
+  const k = document.createElement('button');
+  k.textContent = '♥'; k.setAttribute('aria-label','Play note ' + Object.keys(F)[i]);
+  k.onclick = () => {
+    try {
+      audio(); ctx.resume(); note(freq, ctx.currentTime + .02);
+    } catch(e){}
+    k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 160);
+    const r = k.getBoundingClientRect(); hearts(r.left + r.width/2, r.top, 2, '♪');
+  };
+  $('keys').append(k);
+});
+setInterval(() => {
+  const r = document.querySelector('.disc').getBoundingClientRect();
+  if (playing && r.bottom > 0 && r.top < innerHeight) hearts(r.left + Math.random()*r.width, r.top + 30, 1, '♪');
+}, 700);
+
+/* press and hold for a hug */
+let hold = 0, progress = 0;
+const setHug = v => { progress = v; $('hug').style.setProperty('--p', v); };
+function hugStart(){
+  if (hold) return;
+  setHug(0); $('hugMsg').textContent = 'Keep holding…';
+  hold = setInterval(() => {
+    setHug(progress + 2.5);
+    if (progress >= 100){
+      clearInterval(hold); hold = 0;
+      $('hugMsg').textContent = 'Hug delivered. The biggest one I have. 🤗';
+      const r = $('hug').getBoundingClientRect(); hearts(r.left + r.width/2, r.top, 30);
+      if (navigator.vibrate) navigator.vibrate([60,40,120]);
+    }
+  }, 40);
+}
+function hugStop(){
+  if (!hold) return;
+  clearInterval(hold); hold = 0; setHug(0); $('hugMsg').textContent = 'A little longer…';
+}
+$('hug').addEventListener('pointerdown', hugStart);
+['pointerup','pointercancel','pointerleave','blur'].forEach(n => $('hug').addEventListener(n, hugStop));
+$('hug').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); hugStart(); } });
+$('hug').addEventListener('keyup', hugStop);
+$('hug').oncontextmenu = e => e.preventDefault();
+
+/* swipe across the flames */
+$('candles').addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && !e.buttons) return;
+  const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('.candle:not(.out)');
+  if (c) c.click();
+});
+$('candles').addEventListener('pointerdown', e => e.target.releasePointerCapture?.(e.pointerId));
+
+/* keep her place if the page is updated while open */
+window.claude?.hot?.snapshot(() => ({opened: document.body.classList.contains('ready'), y: scrollY}));
+function restore(data){
+  if (!data?.opened) return;
+  $('intro').classList.add('hide'); 
+  document.body.style.overflow = ''; document.body.classList.add('ready');
+  scrollTo({top: data.y, behavior:'instant'});
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(restore) : restore(window.claude?.hot?.data);
+</script>
+</body>
+</html>
